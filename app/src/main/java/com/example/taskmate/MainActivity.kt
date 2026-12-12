@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -46,7 +47,17 @@ import kotlinx.coroutines.launch
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.TextButton
-
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.core.content.ContextCompat.startActivity
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -132,23 +143,9 @@ fun TaskMateHomeScreen(
                 Text(text = "← Back")
             }
 
-            Text(
-                text = "TaskMate",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF6750A4)
-            )
 
             Text(
-                text = "Organize your student life",
-                fontSize = 15.sp,
-                color = Color.Gray
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Text(
-                text = "Good morning! 👋",
+                text = "A Fresh Start, A Brighter Day☀️",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF6750A4)
@@ -157,7 +154,7 @@ fun TaskMateHomeScreen(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "Ready to make today productive?",
+                text = "Small steps today, big achievements tomorrow.",
                 fontSize = 14.sp,
                 color = Color.Gray
             )
@@ -189,8 +186,15 @@ fun TaskMateHomeScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
+                Spacer(modifier = Modifier.height(20.dp))
 
-            Spacer(modifier = Modifier.height(28.dp))
+
+
+            Spacer(modifier = Modifier.height(0.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+
+
 
             Text(
                 text = "My Tasks",
@@ -204,11 +208,14 @@ fun TaskMateHomeScreen(
             // Navigate to View Tasks screen
             Button(
                 onClick = onViewTasksClick,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF8179B8)
+                        )
             ) {
+
                 Text("View All Tasks")
             }
-
             Spacer(modifier = Modifier.height(12.dp))
 
             // Task filters
@@ -271,10 +278,9 @@ fun TaskMateHomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(
-                        items = visibleTasks,
+                        items = visibleTasks.take(3),
                         key = { it.id }
                     ) { task ->
-
                         TaskCard(
                             task = task,
                             onCompletionChanged = { isCompleted ->
@@ -308,15 +314,78 @@ fun TaskMateHomeScreen(
 
             Button(
                 onClick = onAddTaskClick,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFA69DCE)
+                ),
             ) {
                 Text(
                     text = "+ Add Task",
                     fontSize = 16.sp
                 )
             }
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFFF0EDF7))
+                        .padding(vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f).clickable { },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(Icons.Default.Home, contentDescription = "Home",
+                            tint = Color(0xFF8179B8))
+                        Text("Home", color = Color(0xFF8179B8))
+                    }
+
+                    Column(
+                        modifier = Modifier.weight(1f).clickable {
+                            context.startActivity(
+                                Intent(context, WeeklyPlannerActivity::class.java)
+                            )
+                        },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(Icons.Default.DateRange, contentDescription = "Planner",
+                            tint = Color(0xFF8179B8))
+                        Text("Planner", color = Color(0xFF8179B8))
+                    }
+
+                    Column(
+                        modifier = Modifier.weight(1f).clickable {
+                            context.startActivity(
+                                Intent(context, FocusTimerActivity::class.java)
+                            )
+                        },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(Icons.Default.Timer, contentDescription = "Focus",
+                            tint = Color(0xFF8179B8))
+                        Text("Focus", color = Color(0xFF8179B8))
+                    }
+
+                    Column(
+                        modifier = Modifier.weight(1f).clickable {
+                            context.startActivity(
+                                Intent(context, NotificationSettingsActivity::class.java)
+                            )
+                        },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(Icons.Default.Settings, contentDescription = "Settings",
+                            tint = Color(0xFF8179B8))
+                        Text("Settings", color = Color(0xFF8179B8))
+                    }
+                }
+
+            }
         }
-    }
+
 
     if (taskToDelete != null) {
         AlertDialog(

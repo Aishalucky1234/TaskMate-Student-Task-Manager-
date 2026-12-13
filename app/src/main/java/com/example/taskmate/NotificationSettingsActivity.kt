@@ -1,17 +1,23 @@
 package com.example.taskmate
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.taskmate.ui.theme.TaskMateTheme
+
+private val Lavender = Color(0xFF8179B8)
+private val LightBackground = Color(0xFFF8F7FC)
+private val DarkPurple = Color(0xFF494267)
 
 class NotificationSettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,51 +38,57 @@ fun NotificationSettingsScreen(onBackClick: () -> Unit) {
 
     var notificationsEnabled by remember { mutableStateOf(true) }
     var deadlineReminders by remember { mutableStateOf(true) }
-    var taskReminders by remember { mutableStateOf(true) }
-    var dailyReminder by remember { mutableStateOf(true) }
+    var dailyReminder by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
-        horizontalAlignment = Alignment.Start
+            .background(LightBackground)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
 
-        TextButton(onClick = onBackClick) {
-            Text("← Back")
+        // Back button and title
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onBackClick) {
+                Text(
+                    text = "←",
+                    fontSize = 28.sp,
+                    color = DarkPurple
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Text(
+                text = "Settings",
+                fontSize = 24.sp,
+                color = DarkPurple
+            )
         }
 
-        Spacer(modifier = Modifier.height(15.dp))
+        Spacer(modifier = Modifier.height(42.dp))
 
         Text(
-            text = "Manage your reminders 🔔",
-            fontSize = 25.sp,
-            fontWeight = FontWeight.Bold
+            text = "Preferences ⚙️",
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = DarkPurple
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Choose how TaskMate reminds you to stay on track.",
-            fontSize = 14.sp
-        )
-
-        Spacer(modifier = Modifier.height(25.dp))
+        Spacer(modifier = Modifier.height(30.dp))
 
         NotificationSettingItem(
             title = "Enable Notifications",
-            description = "Turn all reminders on or off",
             checked = notificationsEnabled,
             onCheckedChange = {
                 notificationsEnabled = it
             }
         )
 
-        HorizontalDivider()
-
         NotificationSettingItem(
             title = "Deadline Reminders",
-            description = "Get notified when a deadline is approaching",
             checked = deadlineReminders,
             enabled = notificationsEnabled,
             onCheckedChange = {
@@ -84,23 +96,8 @@ fun NotificationSettingsScreen(onBackClick: () -> Unit) {
             }
         )
 
-        HorizontalDivider()
-
-        NotificationSettingItem(
-            title = "Task Reminders",
-            description = "Receive reminders about pending tasks",
-            checked = taskReminders,
-            enabled = notificationsEnabled,
-            onCheckedChange = {
-                taskReminders = it
-            }
-        )
-
-        HorizontalDivider()
-
         NotificationSettingItem(
             title = "Daily Reminder",
-            description = "Get a daily reminder to review your tasks",
             checked = dailyReminder,
             enabled = notificationsEnabled,
             onCheckedChange = {
@@ -108,43 +105,53 @@ fun NotificationSettingsScreen(onBackClick: () -> Unit) {
             }
         )
 
-        Spacer(modifier = Modifier.height(25.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp)
+        HorizontalDivider(
+            color = Color(0xFFD8D5E2),
+            thickness = 1.dp
+        )
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        // About TaskMate
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp)
-            ) {
+            Text(
+                text = "ⓘ",
+                fontSize = 30.sp,
+                color = Lavender
+            )
+
+            Spacer(modifier = Modifier.width(20.dp))
+
+            Column {
                 Text(
-                    text = "Reminder Time ⏰",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold
+                    text = "About TaskMate",
+                    fontSize = 18.sp,
+                    color = DarkPurple,
+                    fontWeight = FontWeight.Medium
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Preferred daily reminder time: 09:00 AM",
-                    fontSize = 14.sp
+                    text = "Your personal productivity assistant",
+                    fontSize = 14.sp,
+                    color = Color.Gray
                 )
             }
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Text(
-            text = "💡 Stay organized and never miss an important task!",
-            fontSize = 14.sp
-        )
     }
 }
 
 @Composable
 fun NotificationSettingItem(
     title: String,
-    description: String,
     checked: Boolean,
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
@@ -152,30 +159,28 @@ fun NotificationSettingItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 15.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .height(90.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = description,
-                fontSize = 12.sp
-            )
-        }
+        Text(
+            text = title,
+            fontSize = 17.sp,
+            color = DarkPurple,
+            fontWeight = FontWeight.Medium
+        )
 
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            enabled = enabled
+            enabled = enabled,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Lavender,
+                checkedTrackColor = Color(0xFFDCD7EF),
+                uncheckedThumbColor = Color.Gray,
+                uncheckedTrackColor = Color(0xFFE5E2EA)
+            )
         )
     }
 }

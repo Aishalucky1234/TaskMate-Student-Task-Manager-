@@ -19,6 +19,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :taskId")
     suspend fun getTaskById(taskId: Int): Task?
 
+    @Query("SELECT * FROM tasks WHERE title = :title COLLATE NOCASE")
+    suspend fun getTasksByTitle(title: String): List<Task>
+
     @Update
     suspend fun updateTask(task: Task)
 

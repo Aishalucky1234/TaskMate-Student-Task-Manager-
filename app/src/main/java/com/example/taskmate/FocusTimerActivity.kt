@@ -1,19 +1,25 @@
-
 package com.example.taskmate
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.taskmate.ui.theme.TaskMateTheme
+
+private val Lavender = Color(0xFF8179B8)
+private val LightLavender = Color(0xFFEAE7F5)
+private val BackgroundLavender = Color(0xFFF8F7FC)
+private val DarkPurple = Color(0xFF494267)
 
 class FocusTimerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,129 +46,170 @@ fun FocusTimerScreen(onBackClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
+            .background(BackgroundLavender)
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // Back button
+        // Header
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Start
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBackClick) {
-                Text("← Back")
+            TextButton(
+                onClick = onBackClick,
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text(
+                    text = "←",
+                    color = DarkPurple,
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.Normal
+                )
             }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Text(
+                text = "Focus Timer",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = DarkPurple
+            )
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(55.dp))
 
-        // Subtitle
-        Text(
-            text = "One task at a time. You've got this!",
-            fontSize = 16.sp
-        )
-
-        Spacer(modifier = Modifier.height(30.dp))
-
-        // Focus and Break buttons
+        // Focus and Break selector
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    LightLavender,
+                    RoundedCornerShape(16.dp)
+                )
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (isFocusMode) {
-                Button(onClick = {}) {
-                    Text("Focus · 25 min")
-                }
-            } else {
-                OutlinedButton(
-                    onClick = {
-                        isFocusMode = true
-                        isRunning = false
-                    }
-                ) {
-                    Text("Focus · 25 min")
-                }
+            Button(
+                onClick = {
+                    isFocusMode = true
+                    isRunning = false
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isFocusMode) Lavender else LightLavender,
+                    contentColor = if (isFocusMode) Color.White else DarkPurple
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp
+                )
+            ) {
+                Text("Focus · 25 min", fontSize = 13.sp)
             }
 
-            if (!isFocusMode) {
-                Button(onClick = {}) {
-                    Text("Break · 10 min")
-                }
-            } else {
-                OutlinedButton(
-                    onClick = {
-                        isFocusMode = false
-                        isRunning = false
-                    }
-                ) {
-                    Text("Break · 10 min")
-                }
+            Button(
+                onClick = {
+                    isFocusMode = false
+                    isRunning = false
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (!isFocusMode) Lavender else LightLavender,
+                    contentColor = if (!isFocusMode) Color.White else DarkPurple
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 0.dp
+                )
+            ) {
+                Text("Break · 10 min", fontSize = 13.sp)
             }
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(45.dp))
 
         // Timer card
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp),
-            shape = RoundedCornerShape(24.dp)
+                .height(260.dp),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = LightLavender
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 3.dp
+            )
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(20.dp),
+                    .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = if (isFocusMode) "FOCUS SESSION" else "BREAK TIME",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.sp,
+                    color = Lavender
                 )
 
-                Spacer(modifier = Modifier.height(15.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
                 Text(
                     text = timerText,
-                    fontSize = 58.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Text(
-                    text = if (isRunning) "Timer started" else "Ready when you are"
+                    fontSize = 64.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkPurple
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(35.dp))
 
-        // Start and Reset buttons
+        // Start/Pause and Reset
         Row(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Button(
                 onClick = {
                     isRunning = !isRunning
-                }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(54.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Lavender,
+                    contentColor = Color.White
+                )
             ) {
-                Text(if (isRunning) "Pause" else "Start")
+                Text(
+                    text = if (isRunning) "Pause" else "Start",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             OutlinedButton(
                 onClick = {
                     isRunning = false
-                }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(54.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = DarkPurple
+                )
             ) {
-                Text("Reset")
+                Text("Reset", fontSize = 16.sp)
             }
         }
-
-        Spacer(modifier = Modifier.height(25.dp))
-
-        Text(
-            text = "💡 Tip: Remove distractions and focus on one task.",
-            fontSize = 14.sp
-        )
     }
 }

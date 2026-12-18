@@ -1,4 +1,3 @@
-
 package com.example.taskmate
 
 import org.junit.Assert.assertEquals
@@ -21,5 +20,20 @@ class ExampleUnitTest {
         assertEquals(2500L, session.endTime)
         assertEquals(25, session.durationMinutes)
         assertEquals(true, session.isCompleted)
+    }
+
+    @Test
+    fun taskStoresCorrectInformation() {
+        val task = Task(
+            title = "Complete project",
+            description = "Finish testing",
+            deadline = "25/12/2026",
+            isCompleted = false
+        )
+
+        assertEquals("Complete project", task.title)
+        assertEquals("Finish testing", task.description)
+        assertEquals("25/12/2026", task.deadline)
+        assertEquals(false, task.isCompleted)
     }
 }

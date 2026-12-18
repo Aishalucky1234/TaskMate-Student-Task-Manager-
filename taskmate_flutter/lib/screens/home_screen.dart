@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'planner_screen.dart';
 import 'focus_screen.dart';
 import 'settings_screen.dart';
-
+import 'welcome_screen.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -196,7 +196,27 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SizedBox(height: 20),
+                         Align(
+  alignment: Alignment.centerLeft,
+  child: IconButton(
+    onPressed: () {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const WelcomeScreen(),
+        ),
+      );
+    },
+    icon: const Icon(
+      Icons.arrow_back,
+      color: darkPurple,
+      size: 28,
+    ),
+    tooltip: 'Back to Welcome',
+  ),
+),
+
+const SizedBox(height: 10),
 
                           const Text(
                             'Hello, Achiever! 👋',

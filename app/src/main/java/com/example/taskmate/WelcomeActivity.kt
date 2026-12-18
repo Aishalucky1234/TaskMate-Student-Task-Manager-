@@ -1,6 +1,5 @@
+
 package com.example.taskmate
-
-
 
 import android.content.Intent
 import android.os.Bundle
@@ -12,11 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +22,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.taskmate.ui.theme.TaskMateTheme
+
+private val Lavender = Color(0xFF8179B8)
+private val LightLavender = Color(0xFFF7F5FC)
+private val DarkPurple = Color(0xFF494267)
+private val SoftText = Color(0xFF77738A)
 
 class WelcomeActivity : ComponentActivity() {
 
@@ -53,38 +53,37 @@ fun WelcomeScreen(onGetStartedClick: () -> Unit) {
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFFF0F3FF),
-                        Color(0xFFF8F5FF),
-                        Color.White
+                        LightLavender,
+                        Color.White,
+                        LightLavender
                     )
                 )
             )
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+            .padding(horizontal = 24.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // App name at the top
+        // App name
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp),
+                .padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "✓",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
+            Box(
                 modifier = Modifier
-                    .background(
-                        Color(0xFF5865D8),
-                        CircleShape
-                    )
-                    .padding(10.dp)
-            )
+                    .size(42.dp)
+                    .background(Lavender, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "✓",
+                    color = Color.White,
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
             Spacer(modifier = Modifier.width(10.dp))
 
@@ -92,64 +91,65 @@ fun WelcomeScreen(onGetStartedClick: () -> Unit) {
                 text = "TaskMate",
                 fontSize = 25.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF3949AB)
+                color = DarkPurple
             )
         }
 
-        Spacer(modifier = Modifier.height(35.dp))
+        Spacer(modifier = Modifier.height(38.dp))
 
-        // Task checklist illustration
+        // Small task preview
         WelcomeIllustration()
 
-        Spacer(modifier = Modifier.height(35.dp))
+        Spacer(modifier = Modifier.height(38.dp))
 
         // Welcome message
         Text(
-            text = "Your goals,\nbeautifully organized.",
-            fontSize = 31.sp,
+            text = "Plan Smarter. Achieve More.",
+            fontSize = 30.sp,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFF303F9F),
+            color = DarkPurple,
             textAlign = TextAlign.Center,
-            lineHeight = 39.sp
+            lineHeight = 38.sp
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
-            text = "Plan your day, manage your deadlines, " +
-                    "and make every moment count.",
-            fontSize = 16.sp,
-            color = Color(0xFF777D96),
+            text = "Organize your tasks, plan your week, " +
+                    "and make time for what matters.",
+            fontSize = 15.sp,
+            color = SoftText,
             textAlign = TextAlign.Center,
-            lineHeight = 25.sp
+            lineHeight = 24.sp
         )
 
-        Spacer(modifier = Modifier.height(35.dp))
+        Spacer(modifier = Modifier.height(36.dp))
 
         // Get Started button
         Button(
             onClick = onGetStartedClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(58.dp),
-            shape = RoundedCornerShape(18.dp),
+                .height(56.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF5865D8)
+                containerColor = Lavender
             )
         ) {
             Text(
                 text = "Get Started  →",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         Text(
             text = "One task at a time. One step closer.",
             fontSize = 13.sp,
-            color = Color(0xFF9299B0)
+            color = SoftText
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -161,67 +161,68 @@ fun WelcomeIllustration() {
 
     Box(
         modifier = Modifier
-            .size(260.dp)
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp)
             .background(
-                Color(0xFFE2E8FF),
-                CircleShape
-            ),
+                Color(0xFFECE8F7),
+                RoundedCornerShape(28.dp)
+            )
+            .padding(18.dp),
         contentAlignment = Alignment.Center
     ) {
 
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(
                 containerColor = Color.White
             ),
             elevation = CardDefaults.cardElevation(
-                defaultElevation = 8.dp
+                defaultElevation = 3.dp
             )
         ) {
 
             Column(
-                modifier = Modifier.padding(18.dp)
+                modifier = Modifier.padding(20.dp)
             ) {
 
                 Text(
-                    text = "MY DAILY TASKS",
-                    fontSize = 13.sp,
+                    text = "YOUR DAILY TASKS",
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF5865D8)
+                    color = Lavender
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 WelcomeTaskRow(
                     task = "Complete assignments",
                     done = true
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(15.dp))
 
                 WelcomeTaskRow(
                     task = "Study for exams",
                     done = true
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(15.dp))
 
                 WelcomeTaskRow(
                     task = "Review lecture notes",
                     done = false
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
+                // Progress bar
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(7.dp)
                         .background(
-                            Color(0xFFE8EAF6),
+                            Color(0xFFEAE7F2),
                             RoundedCornerShape(10.dp)
                         )
                 ) {
@@ -230,18 +231,18 @@ fun WelcomeIllustration() {
                             .fillMaxWidth(0.65f)
                             .fillMaxHeight()
                             .background(
-                                Color(0xFF6574E8),
+                                Lavender,
                                 RoundedCornerShape(10.dp)
                             )
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
                     text = "Your progress is looking good!",
                     fontSize = 11.sp,
-                    color = Color.Gray
+                    color = SoftText
                 )
             }
         }
@@ -262,18 +263,15 @@ fun WelcomeTaskRow(
             text = if (done) "✓" else "○",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = if (done)
-                Color(0xFF27AE80)
-            else
-                Color(0xFF9AA2B8)
+            color = if (done) Lavender else Color.LightGray
         )
 
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
         Text(
             text = task,
-            fontSize = 12.sp,
-            color = Color(0xFF41465C)
+            fontSize = 13.sp,
+            color = DarkPurple
         )
     }
 }

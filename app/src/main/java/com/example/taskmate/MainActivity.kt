@@ -61,7 +61,6 @@ private val BearMuzzle = Color(0xFFFFF3F8)
 // MAIN ACTIVITY
 // ------------------------------------
 
-import android.content.Intent
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,13 +71,7 @@ class MainActivity : ComponentActivity() {
             .taskDao()
 
         setContent {
-            TaskMateHomeScreen(
-                onBackClick = {
-                    val intent = Intent(this, WelcomeActivity::class.java)
-                    startActivity(intent)
-                    finish()
-                }
-            )
+
             TaskMateTheme {
 
                 val tasks by taskDao.getAllTasks()
@@ -166,8 +159,6 @@ fun TaskMateHomeScreen(
     } else {
         completedTasks.toFloat() / totalTasks
     }
-
-fun TaskMateHomeScreen(onBackClick: () -> Unit) {
     Scaffold(
         containerColor = BackgroundColor,
         modifier = Modifier.fillMaxSize()
@@ -1075,41 +1066,5 @@ fun RowScope.NavigationItem(
             color = Purple,
             fontSize = 13.sp
         )
-    }
-}
-@Composable
-fun SummaryCard(
-    title: String,
-    count: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 3.dp
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = count,
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-
-            Text(
-                text = title,
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
-        }
     }
 }

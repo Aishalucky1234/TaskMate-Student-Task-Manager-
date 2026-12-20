@@ -1,4 +1,4 @@
-package com.example.viewtask.ai
+package com.example.taskmate.ai
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,6 +17,7 @@ class GeminiService(
 
     private val model = "gemini-2.5-flash"
 
+    // Instructions for the AI assistant
     private val systemPrompt = """
         You are TaskMate AI Assistant.
 
@@ -24,7 +25,30 @@ class GeminiService(
         organize study schedules and improve productivity.
 
         Give clear and helpful answers.
+
+        Use the provided task information
+        when answering questions about tasks.
+
+        Consider task priority and deadlines
+        when recommending which task to complete first.
+
+        Priority levels:
+        - High: Very important tasks that need attention first.
+        - Medium: Tasks with normal importance.
+        - Low: Tasks with lower importance.
+
+        Generally, recommend High priority tasks before Medium
+        and Low priority tasks.
+
+        However, also consider deadlines.
+        A task with an approaching deadline may need attention
+        even if its priority is Medium or Low.
+
+        When the user asks about urgent tasks,
+        consider both priority and deadline.
+
         Never invent task information.
+        Only use the task information provided by the app.
     """.trimIndent()
 
     suspend fun sendMessage(
@@ -37,6 +61,7 @@ class GeminiService(
 
             val contents = JSONArray()
 
+            // Add previous conversation history
             history.forEach { message ->
 
                 val parts = JSONArray()
@@ -55,16 +80,17 @@ class GeminiService(
                 )
             }
 
+            // Add current user message and task information
             val currentParts = JSONArray()
 
             currentParts.put(
                 JSONObject().put(
                     "text",
                     """
-                    Tasks:
+                    Task Information:
                     $taskContext
 
-                    User question:
+                    User Question:
                     $userMessage
                     """.trimIndent()
                 )
@@ -76,6 +102,7 @@ class GeminiService(
                     .put("parts", currentParts)
             )
 
+            // Prepare request JSON
             val requestJson = JSONObject()
 
             requestJson.put(
@@ -95,6 +122,7 @@ class GeminiService(
                     "application/json".toMediaType()
                 )
 
+            // Create API request
             val request = Request.Builder()
                 .url(
                     "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
@@ -103,27 +131,43 @@ class GeminiService(
                 .post(body)
                 .build()
 
+            // Execute request
             client.newCall(request).execute().use { response ->
 
                 val result = response.body?.string()
 
                 if (!response.isSuccessful) {
-                    return@withContext "API Error: ${response.code}"
+                    return@withContext "API Error: ${response.code} - ${response.message}"
                 }
 
                 val json = JSONObject(result ?: "{}")
 
-                json.getJSONArray("candidates")
+                // Extract Gemini response
+                val candidates = json.optJSONArray("candidates")
+
+                if (candidates == null || candidates.length() == 0) {
+                    return@withContext "Gemini did not return a response."
+                }
+
+                val content = candidates
                     .getJSONObject(0)
-                    .getJSONObject("content")
-                    .getJSONArray("parts")
-                    .getJSONObject(0)
-                    .getString("text")
+                    .optJSONObject("content")
+
+                val parts = content?.optJSONArray("parts")
+
+                if (parts == null || parts.length() == 0) {
+                    return@withContext "No response text was found."
+                }
+
+                parts.getJSONObject(0).optString(
+                    "text",
+                    "No response available."
+                )
             }
 
         } catch (e: Exception) {
 
-            "Error: ${e.message}"
+            "Error: ${e.message ?: "Unknown error"}"
         }
     }
 }

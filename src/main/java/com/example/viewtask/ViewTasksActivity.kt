@@ -1,100 +1,339 @@
-package com.example.viewtask
+package com.example.taskmate
 
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.viewtask.ai.AIChatActivity
-import com.example.viewtask.ui.theme.ViewTaskTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-class MainActivity : ComponentActivity() {
+class ViewTasksActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        val taskDao = TaskDatabase
+            .getDatabase(applicationContext)
+            .taskDao()
 
         setContent {
-            ViewTaskTheme {
 
-                Scaffold(
-                    modifier = Modifier.fillMaxSize()
-                ) { innerPadding ->
+            var selectedFilter by remember {
+                mutableStateOf("All")
+            }
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                            .padding(24.dp),
+            val tasks by taskDao.getAllTasks()
+                .collectAsStateWithLifecycle(initialValue = emptyList())
 
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+            val filteredTasks = when (selectedFilter) {
+
+                "Pending" -> tasks.filter { !it.isCompleted }
+
+                "Completed" -> tasks.filter { it.isCompleted }
+
+                "Upcoming" -> tasks.filter {
+                    !it.isCompleted && isUpcoming(it.deadline)
+                }
+
+                "Overdue" -> tasks.filter {
+                    !it.isCompleted && isOverdue(it.deadline)
+                }
+
+                else -> tasks
+            }
+
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = "My Tasks",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    )
+                }
+            ) { padding ->
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(16.dp)
+                ) {
+
+                    Text(
+                        text = "Total Tasks: ${tasks.size}",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
 
-                        Text(
-                            text = "TaskMate",
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        listOf(
+                            "All",
+                            "Pending",
+                            "Completed"
+                        ).forEach { filter ->
 
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Text(
-                            text = "Manage your tasks smarter",
-                            fontSize = 16.sp
-                        )
-
-                        Spacer(modifier = Modifier.height(40.dp))
-
-                        Button(
-                            onClick = {
-                                val intent = Intent(
-                                    this@MainActivity,
-                                    ViewTasksActivity::class.java
-                                )
-                                startActivity(intent)
-                            },
-                            modifier = Modifier.fillMaxSize(
-                                fraction = 0.08f
+                            FilterChip(
+                                selected = selectedFilter == filter,
+                                onClick = {
+                                    selectedFilter = filter
+                                },
+                                label = {
+                                    Text(filter)
+                                }
                             )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+
+                        listOf(
+                            "Upcoming",
+                            "Overdue"
+                        ).forEach { filter ->
+
+                            FilterChip(
+                                selected = selectedFilter == filter,
+                                onClick = {
+                                    selectedFilter = filter
+                                },
+                                label = {
+                                    Text(filter)
+                                }
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    if (filteredTasks.isEmpty()) {
+
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text("View Tasks")
+                            Text("No tasks found.")
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                    } else {
 
-                        Button(
-                            onClick = {
-                                val intent = Intent(
-                                    this@MainActivity,
-                                    AIChatActivity::class.java
-                                )
-                                startActivity(intent)
-                            }
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text("AI Assistant")
+
+                            items(
+                                items = filteredTasks,
+                                key = { it.id }
+                            ) { task ->
+
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+
+                                            val intent = Intent(
+                                                this@ViewTasksActivity,
+                                                TaskDetailsActivity::class.java
+                                            )
+
+                                            intent.putExtra(
+                                                "TASK_ID",
+                                                task.id
+                                            )
+
+                                            startActivity(intent)
+                                        }
+                                ) {
+
+                                    Column(
+                                        modifier = Modifier.padding(16.dp)
+                                    ) {
+
+                                        Text(
+                                            text = task.title,
+                                            fontSize = 20.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+
+                                        Spacer(
+                                            modifier = Modifier.height(8.dp)
+                                        )
+
+                                        Text(
+                                            text = "Description: ${task.description}"
+                                        )
+
+                                        Text(
+                                            text = "Deadline: ${task.deadline}"
+                                        )
+
+                                        // Priority
+                                        Spacer(
+                                            modifier = Modifier.height(8.dp)
+                                        )
+
+                                        val priorityColor = when (
+                                            task.priority.lowercase()
+                                        ) {
+                                            "high" -> Color(0xFFD32F2F)
+                                            "medium" -> Color(0xFFFF9800)
+                                            "low" -> Color(0xFF388E3C)
+                                            else -> Color.Gray
+                                        }
+
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+
+                                            Text(
+                                                text = "Priority: ",
+                                                fontWeight = FontWeight.Medium
+                                            )
+
+                                            Surface(
+                                                color = priorityColor,
+                                                shape = MaterialTheme.shapes.small
+                                            ) {
+
+                                                Text(
+                                                    text = task.priority,
+                                                    color = Color.White,
+                                                    modifier = Modifier.padding(
+                                                        horizontal = 12.dp,
+                                                        vertical = 5.dp
+                                                    ),
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                        }
+
+                                        Spacer(
+                                            modifier = Modifier.height(8.dp)
+                                        )
+
+                                        Text(
+                                            text = if (task.isCompleted)
+                                                "Status: Completed"
+                                            else
+                                                "Status: Pending"
+                                        )
+
+                                        Spacer(
+                                            modifier = Modifier.height(8.dp)
+                                        )
+
+                                        Row(
+                                            verticalAlignment =
+                                                Alignment.CenterVertically
+                                        ) {
+
+                                            Checkbox(
+                                                checked = task.isCompleted,
+                                                onCheckedChange = { checked ->
+
+                                                    lifecycleScope.launch {
+                                                        withContext(Dispatchers.IO) {
+                                                            taskDao.updateTaskStatus(
+                                                                task.id,
+                                                                checked
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            )
+
+                                            Text("Completed")
+
+                                            Spacer(
+                                                modifier = Modifier.weight(1f)
+                                            )
+
+                                            TextButton(
+                                                onClick = {
+
+                                                    lifecycleScope.launch {
+                                                        withContext(Dispatchers.IO) {
+                                                            taskDao.deleteTask(task)
+                                                        }
+                                                    }
+                                                }
+                                            ) {
+                                                Text(
+                                                    text = "Delete",
+                                                    color = MaterialTheme.colorScheme.error
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+fun isUpcoming(deadline: String): Boolean {
+
+    return try {
+        val format = SimpleDateFormat(
+            "dd/MM/yyyy",
+            Locale.getDefault()
+        )
+
+        val date = format.parse(deadline) ?: return false
+
+        date.after(Date())
+
+    } catch (e: Exception) {
+        false
+    }
+}
+
+fun isOverdue(deadline: String): Boolean {
+
+    return try {
+        val format = SimpleDateFormat(
+            "dd/MM/yyyy",
+            Locale.getDefault()
+        )
+
+        val date = format.parse(deadline) ?: return false
+
+        date.before(Date())
+
+    } catch (e: Exception) {
+        false
     }
 }

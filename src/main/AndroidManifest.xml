@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Internet Permission for Gemini API -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -12,14 +14,22 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ViewTask">
 
+        <!-- Task Details Screen -->
         <activity
             android:name=".TaskDetailsActivity"
             android:exported="false" />
 
+        <!-- View Tasks Screen -->
         <activity
             android:name=".ViewTasksActivity"
             android:exported="false" />
 
+        <!-- AI Assistant Screen -->
+        <activity
+            android:name=".ai.AIChatActivity"
+            android:exported="false" />
+
+        <!-- Main Screen -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -33,6 +43,7 @@
             </intent-filter>
 
         </activity>
+
     </application>
 
 </manifest>

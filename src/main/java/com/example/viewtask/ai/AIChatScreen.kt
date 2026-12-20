@@ -1,4 +1,4 @@
-package com.example.viewtask.ai
+package com.example.taskmate.ai
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +24,7 @@ fun AIChatScreen(
 
     val listState = rememberLazyListState()
 
+    // Automatically scroll to the latest message
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) {
             listState.animateScrollToItem(messages.lastIndex)
@@ -41,12 +42,15 @@ fun AIChatScreen(
             style = MaterialTheme.typography.headlineSmall
         )
 
+        Spacer(modifier = Modifier.height(4.dp))
+
         Text(
             text = "Your personal study assistant"
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Display chat messages
         LazyColumn(
             modifier = Modifier.weight(1f),
             state = listState
@@ -92,7 +96,9 @@ fun AIChatScreen(
             }
         }
 
+        // Loading indicator
         if (isLoading) {
+
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth()
             )
@@ -102,6 +108,7 @@ fun AIChatScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        // Message input
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -126,6 +133,7 @@ fun AIChatScreen(
 
             Button(
                 onClick = {
+
                     val message = input.trim()
 
                     if (message.isNotEmpty()) {

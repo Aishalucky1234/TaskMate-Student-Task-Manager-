@@ -1,4 +1,4 @@
-package com.example.viewtask
+package com.example.taskmate
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -7,14 +7,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class TaskDetailsActivity : ComponentActivity() {
 
@@ -23,53 +23,95 @@ class TaskDetailsActivity : ComponentActivity() {
 
         val taskId = intent.getIntExtra("TASK_ID", -1)
 
-        lifecycleScope.launch {
+        setContent {
 
-            val task = TaskDatabase
-                .getDatabase(applicationContext)
-                .taskDao()
-                .getTaskById(taskId)
+            MaterialTheme {
 
-            setContent {
+                var task by remember {
+                    mutableStateOf<Task?>(null)
+                }
 
-                MaterialTheme {
+                var isLoading by remember {
+                    mutableStateOf(true)
+                }
 
-                    Scaffold { padding ->
+                var errorMessage by remember {
+                    mutableStateOf<String?>(null)
+                }
 
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(padding)
-                                .verticalScroll(
-                                    rememberScrollState()
+                LaunchedEffect(taskId) {
+
+                    if (taskId == -1) {
+                        errorMessage = "Invalid Task ID"
+                        isLoading = false
+                    } else {
+                        try {
+                            task = withContext(Dispatchers.IO) {
+                                TaskDatabase
+                                    .getDatabase(applicationContext)
+                                    .taskDao()
+                                    .getTaskById(taskId)
+                            }
+
+                            if (task == null) {
+                                errorMessage = "Task not found."
+                            }
+
+                        } catch (e: Exception) {
+                            errorMessage = "Unable to load task."
+                        } finally {
+                            isLoading = false
+                        }
+                    }
+                }
+
+                Scaffold { padding ->
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .verticalScroll(rememberScrollState())
+                            .padding(20.dp)
+                    ) {
+
+                        Text(
+                            text = "Task Details",
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        when {
+
+                            isLoading -> {
+
+                                CircularProgressIndicator()
+                            }
+
+                            errorMessage != null -> {
+
+                                Text(
+                                    text = errorMessage!!,
+                                    color = Color.Red
                                 )
-                                .padding(20.dp)
-                        ) {
+                            }
 
-                            Text(
-                                text = "Task Details",
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Spacer(
-                                modifier = Modifier.height(24.dp)
-                            )
-
-                            if (task != null) {
+                            task != null -> {
 
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    elevation = CardDefaults
-                                        .cardElevation(4.dp)
+                                    elevation = CardDefaults.cardElevation(4.dp)
                                 ) {
 
                                     Column(
                                         modifier = Modifier.padding(20.dp)
                                     ) {
 
+                                        // Task Title
                                         Text(
-                                            text = task.title,
+                                            text = task!!.title,
                                             fontSize = 24.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -84,47 +126,81 @@ class TaskDetailsActivity : ComponentActivity() {
                                             modifier = Modifier.height(16.dp)
                                         )
 
+                                        // Description
                                         DetailItem(
                                             "Description",
-                                            task.description
+                                            task!!.description
                                         )
 
+                                        // Deadline
                                         DetailItem(
                                             "Deadline",
-                                            task.deadline
+                                            task!!.deadline
                                         )
 
-                                        DetailItem(
-                                            "Priority",
-                                            task.priority
+                                        // Priority
+                                        Text(
+                                            text = "Priority",
+                                            fontSize = 14.sp,
+                                            color = Color.Gray,
+                                            fontWeight = FontWeight.Medium
                                         )
 
+                                        Spacer(
+                                            modifier = Modifier.height(6.dp)
+                                        )
+
+                                        val priorityColor = when (
+                                            task!!.priority.lowercase()
+                                        ) {
+                                            "high" -> Color(0xFFD32F2F)
+                                            "medium" -> Color(0xFFFF9800)
+                                            "low" -> Color(0xFF388E3C)
+                                            else -> Color.Gray
+                                        }
+
+                                        Surface(
+                                            color = priorityColor,
+                                            shape = MaterialTheme.shapes.medium
+                                        ) {
+
+                                            Text(
+                                                text = task!!.priority,
+                                                color = Color.White,
+                                                modifier = Modifier.padding(
+                                                    horizontal = 16.dp,
+                                                    vertical = 8.dp
+                                                ),
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+
+                                        Spacer(
+                                            modifier = Modifier.height(16.dp)
+                                        )
+
+                                        // Completion Status
                                         DetailItem(
                                             "Status",
-                                            if (task.isCompleted)
+                                            if (task!!.isCompleted)
                                                 "Completed"
                                             else
                                                 "Pending"
                                         )
 
-                                        Spacer(
-                                            modifier = Modifier.height(12.dp)
-                                        )
-
                                         val statusColor =
-                                            if (task.isCompleted)
+                                            if (task!!.isCompleted)
                                                 Color(0xFF2E7D32)
                                             else
                                                 Color(0xFFE65100)
 
                                         Surface(
                                             color = statusColor,
-                                            shape = MaterialTheme
-                                                .shapes.medium
+                                            shape = MaterialTheme.shapes.medium
                                         ) {
 
                                             Text(
-                                                text = if (task.isCompleted)
+                                                text = if (task!!.isCompleted)
                                                     "Task Completed"
                                                 else
                                                     "Task Pending",
@@ -141,26 +217,16 @@ class TaskDetailsActivity : ComponentActivity() {
                                         }
                                     }
                                 }
-
-                            } else {
-
-                                Text(
-                                    text = "Task not found.",
-                                    color = Color.Red
-                                )
                             }
+                        }
 
-                            Spacer(
-                                modifier = Modifier.height(24.dp)
-                            )
+                        Spacer(modifier = Modifier.height(24.dp))
 
-                            Button(
-                                onClick = { finish() },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-
-                                Text("Back to Tasks")
-                            }
+                        Button(
+                            onClick = { finish() },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Back to Tasks")
                         }
                     }
                 }
@@ -186,9 +252,7 @@ fun DetailItem(
             fontWeight = FontWeight.Medium
         )
 
-        Spacer(
-            modifier = Modifier.height(4.dp)
-        )
+        Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = value,

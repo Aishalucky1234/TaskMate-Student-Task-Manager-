@@ -1,4 +1,4 @@
-package com.example.viewtask.ai
+package com.example.taskmate.ai
 
 data class ChatMessage(
     val message: String,

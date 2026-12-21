@@ -1,6 +1,5 @@
 package com.example.taskmate
 
-
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -30,15 +29,25 @@ class AddTaskActivity : AppCompatActivity() {
             val description = descriptionInput.text.toString().trim()
             val deadline = deadlineInput.text.toString().trim()
 
-            if (title.isEmpty()) {
+            if (!TaskValidation.isValidTitle(title)) {
+
                 titleInput.error = "Please enter a task title."
+
             } else if (deadline.isEmpty()) {
+
                 deadlineInput.error = "Please enter a deadline."
+
+            } else if (!TaskValidation.isValidDeadline(deadline)) {
+
+                deadlineInput.error =
+                    "Enter a valid date (dd/MM/yyyy)."
+
             } else {
 
                 val database = TaskDatabase.getDatabase(this)
 
                 lifecycleScope.launch {
+
                     withContext(Dispatchers.IO) {
                         database.taskDao().insertTask(
                             Task(

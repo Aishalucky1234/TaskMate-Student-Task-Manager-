@@ -1,3 +1,4 @@
+
 package com.example.taskmate
 
 import kotlinx.coroutines.runBlocking
@@ -5,7 +6,7 @@ import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 
-class TaskDaoMockitoTest {
+class TestDaoMockitoTest {
 
     @Test
     fun insertTaskCallsDao() = runBlocking {

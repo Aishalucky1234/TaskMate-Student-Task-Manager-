@@ -150,7 +150,8 @@ class AddTaskActivity : AppCompatActivity() {
                                 lifecycleScope.launch {
 
                                     try {
-                                        withContext(Dispatchers.IO) {
+                                        // Save task and get its database ID.
+                                        val newTaskId = withContext(Dispatchers.IO) {
                                             database.taskDao().insertTask(
                                                 Task(
                                                     title = title,
@@ -159,6 +160,14 @@ class AddTaskActivity : AppCompatActivity() {
                                                 )
                                             )
                                         }
+
+                                        // Schedule deadline notifications.
+                                        NotificationHelper.scheduleTaskReminders(
+                                            this@AddTaskActivity,
+                                            newTaskId.toInt(),
+                                            title,
+                                            deadline
+                                        )
 
                                         taskChanged = true
 
@@ -311,6 +320,21 @@ class AddTaskActivity : AppCompatActivity() {
                                                     )
                                                 }
 
+                                                // Replace old reminders with updated reminders.
+                                                NotificationHelper.cancelDeadlineReminders(
+                                                    this@AddTaskActivity,
+                                                    existingTask.id
+                                                )
+
+                                                if (!existingTask.isCompleted) {
+                                                    NotificationHelper.scheduleTaskReminders(
+                                                        this@AddTaskActivity,
+                                                        existingTask.id,
+                                                        newTitle,
+                                                        newDeadline
+                                                    )
+                                                }
+
                                                 taskChanged = true
 
                                                 toolCallback(
@@ -405,6 +429,22 @@ class AddTaskActivity : AppCompatActivity() {
                                                 database.taskDao().updateTaskStatus(
                                                     task.id,
                                                     completed
+                                                )
+                                            }
+
+                                            // Cancel reminders when completed.
+                                            // Restore reminders when moved back to pending.
+                                            if (completed) {
+                                                NotificationHelper.cancelDeadlineReminders(
+                                                    this@AddTaskActivity,
+                                                    task.id
+                                                )
+                                            } else {
+                                                NotificationHelper.scheduleTaskReminders(
+                                                    this@AddTaskActivity,
+                                                    task.id,
+                                                    task.title,
+                                                    task.deadline
                                                 )
                                             }
 
@@ -505,23 +545,42 @@ class AddTaskActivity : AppCompatActivity() {
 
                 lifecycleScope.launch {
 
-                    withContext(Dispatchers.IO) {
-                        database.taskDao().insertTask(
-                            Task(
-                                title = title,
-                                description = description,
-                                deadline = deadline
+                    try {
+                        // Save task and retrieve its database ID.
+                        val newTaskId = withContext(Dispatchers.IO) {
+                            database.taskDao().insertTask(
+                                Task(
+                                    title = title,
+                                    description = description,
+                                    deadline = deadline
+                                )
                             )
+                        }
+
+                        // Schedule deadline notifications.
+                        NotificationHelper.scheduleTaskReminders(
+                            this@AddTaskActivity,
+                            newTaskId.toInt(),
+                            title,
+                            deadline
                         )
+
+                        Toast.makeText(
+                            this@AddTaskActivity,
+                            "Task saved successfully!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        finish()
+
+                    } catch (e: Exception) {
+
+                        Toast.makeText(
+                            this@AddTaskActivity,
+                            "Error saving task: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
-
-                    Toast.makeText(
-                        this@AddTaskActivity,
-                        "Task saved successfully!",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    finish()
                 }
             }
         }

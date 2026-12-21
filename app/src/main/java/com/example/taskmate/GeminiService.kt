@@ -12,6 +12,9 @@ import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class GeminiService(private val apiKey: String) {
 
@@ -29,69 +32,85 @@ class GeminiService(private val apiKey: String) {
         resetConversation()
     }
 
+    // Gets the current date from the device.
+    private fun systemInstructions(): String {
+
+        val today = SimpleDateFormat(
+            "dd/MM/yyyy",
+            Locale.US
+        ).format(Date())
+
+        return """
+            You are TaskMate's AI Task Management Agent.
+
+            CURRENT DATE: $today
+
+            IMPORTANT DATE RULES:
+            1. Today means exactly $today.
+            2. Tomorrow means the calendar day after $today.
+            3. Yesterday means the calendar day before $today.
+            4. Resolve relative dates using CURRENT DATE.
+            5. For next week or named weekdays, calculate the correct
+               calendar date relative to CURRENT DATE.
+            6. Never use an assumed or guessed current date.
+
+            GENERAL RULES:
+            1. Understand the user's natural-language request.
+            2. Never invent task titles, deadlines, or information.
+            3. Remember previous messages in the conversation.
+            4. Ask clarification questions when required information
+               is missing or ambiguous.
+            5. Never claim an operation succeeded before receiving
+               a successful tool execution result.
+            6. Confirm the operation after receiving its result.
+
+            CREATE TASK:
+            1. A new task requires a title and deadline.
+            2. Description is optional.
+            3. Use create_task when all required information is available.
+
+            EDIT TASK:
+            1. The user must identify the existing task by its title.
+            2. Ask for clarification if the task title is missing.
+            3. Available editable fields are title, description,
+               and deadline.
+            4. Only change fields requested by the user.
+            5. Never invent replacement values.
+            6. Use update_task when the target task and changes are clear.
+
+            STATUS:
+            1. The user must identify the task by its title.
+            2. Ask for clarification if the task title is missing.
+            3. Use update_task_status to mark a task completed
+               or pending.
+
+            DEADLINE RULES:
+            1. Deadlines MUST use dd/MM/yyyy format.
+            2. Convert natural-language dates into dd/MM/yyyy.
+            3. Example: December 20, 2026 becomes 20/12/2026.
+            4. Never use month names or another format in tool arguments.
+            5. Never invent a deadline.
+            6. If a date is ambiguous or incomplete, ask for clarification.
+
+            TASK IDENTIFICATION:
+            1. Use the exact existing task title when calling
+               update_task or update_task_status.
+            2. If multiple tasks have the same title, ask the user
+               to distinguish them.
+            3. Do not guess which task the user means.
+
+            Do not delete tasks. Deletion is handled through
+            the normal application interface.
+        """.trimIndent()
+    }
+
     fun resetConversation() {
         messages = JSONArray()
 
         messages.put(
             JSONObject()
                 .put("role", "system")
-                .put(
-                    "content",
-                    """
-                    You are TaskMate's AI Task Management Agent.
-
-                    You can create tasks, edit existing tasks, and change
-                    their completion status using your available tools.
-
-                    GENERAL RULES:
-                    1. Understand the user's natural-language request.
-                    2. Never invent task titles, deadlines, or information.
-                    3. Remember previous messages in the conversation.
-                    4. Ask clarification questions when required information
-                       is missing or ambiguous.
-                    5. Never claim an operation succeeded before receiving
-                       a successful tool execution result.
-                    6. Confirm the operation after receiving its result.
-
-                    CREATE TASK:
-                    1. A new task requires a title and deadline.
-                    2. Description is optional.
-                    3. Use create_task when all required information is available.
-
-                    EDIT TASK:
-                    1. The user must identify the existing task by its title.
-                    2. Ask for clarification if the task title is missing.
-                    3. Available editable fields are title, description,
-                       and deadline.
-                    4. Only change fields requested by the user.
-                    5. Never invent replacement values.
-                    6. Use update_task when the target task and changes are clear.
-
-                    STATUS:
-                    1. The user must identify the task by its title.
-                    2. Ask for clarification if the task title is missing.
-                    3. Use update_task_status to mark a task completed
-                       or pending.
-
-                    DEADLINE RULES:
-                    1. Deadlines MUST use dd/MM/yyyy format.
-                    2. Convert natural-language dates into dd/MM/yyyy.
-                    3. Example: December 20, 2026 becomes 20/12/2026.
-                    4. Never use month names or another format in tool arguments.
-                    5. Never invent a deadline.
-                    6. If a date is ambiguous or incomplete, ask for clarification.
-
-                    TASK IDENTIFICATION:
-                    1. Use the exact existing task title when calling
-                       update_task or update_task_status.
-                    2. If multiple tasks have the same title, ask the user
-                       to distinguish them.
-                    3. Do not guess which task the user means.
-
-                    Do not delete tasks. Deletion is handled through
-                    the normal application interface.
-                    """.trimIndent()
-                )
+                .put("content", systemInstructions())
         )
     }
 
@@ -176,7 +195,10 @@ class GeminiService(private val apiKey: String) {
                     .put(
                         "deadline",
                         JSONObject()
-                            .put("type", "string")
+                            .put(
+                                "type",
+                                "string"
+                            )
                             .put(
                                 "description",
                                 "New deadline in dd/MM/yyyy format, only if requested."
@@ -251,6 +273,14 @@ class GeminiService(private val apiKey: String) {
         executeTool: (String, JSONObject, (String) -> Unit) -> Unit,
         callback: (String) -> Unit
     ) {
+
+        // Refresh the current date before each user request.
+        messages.put(
+            0,
+            JSONObject()
+                .put("role", "system")
+                .put("content", systemInstructions())
+        )
 
         messages.put(
             JSONObject()
@@ -355,7 +385,7 @@ class GeminiService(private val apiKey: String) {
                                     }
                                 )
 
-                            } catch (e: Exception) {
+                            } catch (_: Exception) {
                                 callback("Operation result: $executionResult")
                             }
                         }
@@ -376,8 +406,8 @@ class GeminiService(private val apiKey: String) {
                     )
                 }
 
-            } catch (e: Exception) {
-                callback("Agent response parsing error: ${e.message}")
+            } catch (_: Exception) {
+                callback("Agent response parsing error.")
             }
         }
     }

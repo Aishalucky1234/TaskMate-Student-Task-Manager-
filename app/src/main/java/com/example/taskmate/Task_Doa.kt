@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
 
+
     @Insert
     suspend fun insertFocusSession(session: FocusSession)
 
@@ -20,14 +21,18 @@ interface TaskDao {
     @Query("DELETE FROM focus_sessions WHERE id = :sessionId")
     suspend fun deleteFocusSession(sessionId: Int)
 
+
     @Insert
-    suspend fun insertTask(task: Task)
+    suspend fun insertTask(task: Task):Long
 
     @Query("SELECT * FROM tasks ORDER BY id DESC")
     fun getAllTasks(): Flow<List<Task>>
 
     @Query("SELECT * FROM tasks WHERE id = :taskId")
     suspend fun getTaskById(taskId: Int): Task?
+
+    @Query("SELECT * FROM tasks WHERE title = :title COLLATE NOCASE")
+    suspend fun getTasksByTitle(title: String): List<Task>
 
     @Update
     suspend fun updateTask(task: Task)
@@ -36,14 +41,8 @@ interface TaskDao {
     suspend fun deleteTask(task: Task)
 
     @Query("UPDATE tasks SET isCompleted = :completed WHERE id = :taskId")
-    suspend fun updateTaskStatus(
-        taskId: Int,
-        completed: Boolean
-    )
+    suspend fun updateTaskStatus(taskId: Int, completed: Boolean)
 
     @Query("SELECT * FROM tasks WHERE isCompleted = :completed ORDER BY id DESC")
     fun getTasksByStatus(completed: Boolean): Flow<List<Task>>
-
-    @Query("SELECT * FROM tasks WHERE title = :title COLLATE NOCASE")
-    suspend fun getTasksByTitle(title: String): List<Task>
 }

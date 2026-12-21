@@ -37,7 +37,7 @@ abstract class TaskDatabase : RoomDatabase() {
                     TaskDatabase::class.java,
                     "todo_database"
                 ).addMigrations(MIGRATION_1_2)
-                .build()
+                    .build()
 
                 INSTANCE = instance
                 instance

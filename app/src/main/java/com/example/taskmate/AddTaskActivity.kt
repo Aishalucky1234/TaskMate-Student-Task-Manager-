@@ -1,76 +1,116 @@
-package com.example.taskmate
+import java.util.Properties
 
-import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+plugins {
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.ksp)
+}
 
-class AddTaskActivity : AppCompatActivity() {
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_add_task)
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { inputStream ->
+        localProperties.load(inputStream)
+    }
+}
 
-        val titleInput = findViewById<EditText>(R.id.etTaskTitle)
-        val descriptionInput = findViewById<EditText>(R.id.etDescription)
-        val deadlineInput = findViewById<EditText>(R.id.etDeadline)
+val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY") ?: ""
 
-        val saveButton = findViewById<Button>(R.id.btnSaveTask)
-        val cancelButton = findViewById<Button>(R.id.btnCancel)
+android {
+    namespace = "com.example.taskmate"
+    compileSdk = 37
 
-        saveButton.setOnClickListener {
+    defaultConfig {
+        applicationId = "com.example.taskmate"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
 
-            val title = titleInput.text.toString().trim()
-            val description = descriptionInput.text.toString().trim()
-            val deadline = deadlineInput.text.toString().trim()
+        buildConfigField(
+            "String",
+            "GEMINI_API_KEY",
+            "\"$geminiApiKey\""
+        )
 
-            if (!TaskValidation.isValidTitle(title)) {
+        testInstrumentationRunner =
+            "androidx.test.runner.AndroidJUnitRunner"
+    }
 
-                titleInput.error = "Please enter a task title."
-
-            } else if (deadline.isEmpty()) {
-
-                deadlineInput.error = "Please enter a deadline."
-
-            } else if (!TaskValidation.isValidDeadline(deadline)) {
-
-                deadlineInput.error =
-                    "Enter a valid date (dd/MM/yyyy)."
-
-            } else {
-
-                val database = TaskDatabase.getDatabase(this)
-
-                lifecycleScope.launch {
-
-                    withContext(Dispatchers.IO) {
-                        database.taskDao().insertTask(
-                            Task(
-                                title = title,
-                                description = description,
-                                deadline = deadline
-                            )
-                        )
-                    }
-
-                    Toast.makeText(
-                        this@AddTaskActivity,
-                        "Task saved successfully!",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    finish()
-                }
-            }
-        }
-
-        cancelButton.setOnClickListener {
-            finish()
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+}
+
+dependencies {
+
+    // Compose and Android
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.compose.material3)
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.material)
+
+    // Navigation
+    implementation("androidx.navigation:navigation-compose:2.9.5")
+
+    // Room Database
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    // Gemini API
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // JUnit
+    testImplementation(libs.junit)
+
+    // Mockito
+    testImplementation("org.mockito:mockito-core:5.14.2")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0")
+
+    // Coroutine Testing
+    testImplementation(
+        "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2"
+    )
+
+    // Android Instrumented Testing
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+
+    // Room Testing
+    androidTestImplementation("androidx.room:room-testing:2.8.5")
+
+    // Debug
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 }

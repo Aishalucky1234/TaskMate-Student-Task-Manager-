@@ -19,6 +19,8 @@
             android:textSize="28sp"
             android:textStyle="bold" />
 
+        <!-- Manual Task Creation -->
+
         <EditText
             android:id="@+id/etTaskTitle"
             android:layout_width="match_parent"
@@ -51,8 +53,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:backgroundTint="#3949AB"
-            android:hint="Deadline (e.g. 30/10/2026)"
-            android:inputType="text"
+            android:hint="Select deadline (dd/MM/yyyy)"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:clickable="true"
+            android:cursorVisible="false"
             android:minHeight="56dp"
             android:padding="12dp"
             android:singleLine="true"
@@ -66,19 +71,81 @@
             android:textColor="#777777"
             android:textSize="12sp" />
 
-        <Button
-            android:id="@+id/btnSaveTask"
+        <!-- Manual Action Buttons -->
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Save Task" />
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnSaveTask"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Save Task" />
+
+            <Button
+                android:id="@+id/btnCancel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="Cancel" />
+
+        </LinearLayout>
+
+        <!-- AI Task Creation -->
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Or create or manage tasks with AI ✨"
+            android:textColor="#3949AB"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etAiPrompt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#3949AB"
+            android:gravity="top"
+            android:hint="Describe what you want to do..."
+            android:inputType="textCapSentences|textMultiLine"
+            android:minHeight="100dp"
+            android:padding="12dp"
+            android:textColor="#333333" />
+
+        <!-- Persistent AI Response -->
+
+        <TextView
+            android:id="@+id/tvAiResponse"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#E8EAF6"
+            android:padding="16dp"
+            android:textColor="#283593"
+            android:textSize="16sp"
+            android:lineSpacingExtra="4dp"
+            android:gravity="start"
+            android:textIsSelectable="true"
+            android:visibility="gone" />
+
+        <!-- AI Button - Last Element -->
 
         <Button
-            android:id="@+id/btnCancel"
+            android:id="@+id/btnCreateWithAI"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Cancel" />
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="12dp"
+            android:text="✨ Generate with AI" />
 
     </LinearLayout>
 </ScrollView>

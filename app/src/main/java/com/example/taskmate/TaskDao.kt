@@ -10,8 +10,20 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
 
+
     @Insert
-    suspend fun insertTask(task: Task)
+    suspend fun insertFocusSession(session: FocusSession)
+
+
+    @Query("SELECT * FROM focus_sessions ORDER BY id DESC")
+    fun getAllFocusSessions(): Flow<List<FocusSession>>
+
+    @Query("DELETE FROM focus_sessions WHERE id = :sessionId")
+    suspend fun deleteFocusSession(sessionId: Int)
+
+
+    @Insert
+    suspend fun insertTask(task: Task):Long
 
     @Query("SELECT * FROM tasks ORDER BY id DESC")
     fun getAllTasks(): Flow<List<Task>>
